@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backlog de Contratos — Engeluz / Tecnoluz</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#0F1117;--panel:#171B27;--hdr:#1E2235;--track:#232840;--borda:#2A2F40;
+  --txt:#F0F4FF;--txt2:#D1D5DB;--mut:#9CA3AF;--lbl:#6B7280;
+  --azul:#378ADD;--azul2:#5BA3E8;--verde:#4CC98B;--verde2:#3AAA6E;
+  --ambar:#F0A832;--verm:#F07070;--proc:#9B8FD4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt2);font-family:'Segoe UI',system-ui,sans-serif;font-size:13px}
+.hdr{background:var(--panel);border-bottom:.5px solid var(--borda);padding:11px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:200;flex-wrap:wrap;gap:8px}
+.hdr-l{display:flex;align-items:center;gap:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--azul);flex-shrink:0}
+.h1{font-size:14px;font-weight:600;color:var(--txt)}
+.h2{font-size:11px;color:var(--lbl);margin-top:1px}
+.hdr-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bdg{font-size:10px;font-weight:500;padding:3px 8px;border-radius:4px}
+.bdg-b{background:#1a3a5c;color:var(--azul2)}
+.bdg-g{background:#143d2a;color:var(--verde)}
+.upd{font-size:10px;color:var(--lbl)}
+.nav{background:var(--hdr);border-bottom:.5px solid var(--borda);padding:0 20px;display:flex;gap:0;overflow-x:auto}
+.tab{font-size:12px;font-weight:500;color:var(--lbl);padding:10px 16px;cursor:pointer;border:none;border-bottom:2px solid transparent;background:none;white-space:nowrap;transition:all .15s}
+.tab:hover{color:var(--txt2)}
+.tab.on{color:var(--azul2);border-bottom-color:var(--azul)}
+.pg{padding:14px 20px;display:none}
+.pg.on{display:block}
+.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kc{background:var(--panel);border:.5px solid var(--borda);border-radius:8px;padding:12px 14px}
+.kc.bl{border-left:3px solid var(--azul);border-radius:0 8px 8px 0}
+.kc.gr{border-left:3px solid var(--verde);border-radius:0 8px 8px 0}
+.kc.am{border-left:3px solid var(--ambar);border-radius:0 8px 8px 0}
+.kc.re{border-left:3px solid var(--verm);border-radius:0 8px 8px 0}
+.kl{font-size:10px;color:var(--lbl);font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.kv{font-size:20px;font-weight:600;color:var(--txt)}
+.ks{font-size:11px;color:var(--mut);margin-top:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.panel{background:var(--panel);border:.5px solid var(--borda);border-radius:10px;padding:14px 16px}
+.pfull{background:var(--panel);border:.5px solid var(--borda);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.pt{font-size:10px;font-weight:500;color:var(--lbl);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.pt span{font-size:11px;color:var(--mut);text-transform:none;letter-spacing:0;font-weight:400}
+.br{display:flex;align-items:center;gap:0;border-radius:3px;padding:1px 0}
+.br:hover{background:var(--hdr)}
+.bl2{font-size:11px;color:var(--mut);width:120px;min-width:120px;text-align:right;padding:5px 8px 5px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ba{flex:1;padding:5px 0;display:flex;align-items:center;gap:6px}
+.bt{flex:1;height:6px;background:var(--track);border-radius:0 3px 3px 0;overflow:hidden}
+.bf-b{height:100%;background:var(--azul);border-radius:0 3px 3px 0;transition:width .4s}
+.bf-g{height:100%;background:var(--verde);border-radius:0 3px 3px 0;transition:width .4s}
+.bf-a{height:100%;background:var(--ambar);border-radius:0 3px 3px 0;transition:width .4s}
+.bf-r{height:100%;background:var(--verm);border-radius:0 3px 3px 0;transition:width .4s}
+.bv{font-size:11px;min-width:60px;padding-right:4px;white-space:nowrap}
+.bv-b{color:var(--azul2)}.bv-g{color:var(--verde)}.bv-a{color:var(--ambar)}.bv-r{color:var(--verm)}
+.frow{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.flbl{font-size:10px;color:var(--lbl);text-transform:uppercase;letter-spacing:.06em}
+.fb{font-size:11px;font-weight:500;padding:5px 10px;border-radius:5px;border:.5px solid var(--borda);background:var(--panel);color:var(--mut);cursor:pointer;transition:all .15s}
+.fb:hover{background:var(--hdr);color:var(--txt2)}
+.fb.on{background:#1a3a5c;color:var(--azul2);border-color:var(--azul)}
+.fb.on-g{background:#143d2a;color:var(--verde);border-color:var(--verde)}
+.fb.on-r{background:#3d1212;color:var(--verm);border-color:var(--verm)}
+.tw{background:var(--panel);border:.5px solid var(--borda);border-radius:10px;overflow:auto;margin-bottom:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:11px;min-width:700px}
+.tbl th{background:var(--hdr);color:var(--lbl);font-weight:500;text-transform:uppercase;font-size:10px;letter-spacing:.05em;padding:8px 10px;text-align:left;border-bottom:.5px solid var(--borda);white-space:nowrap}
+.tbl td{padding:7px 10px;color:var(--txt2);border-bottom:.5px solid var(--hdr);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--hdr)}
+.nr{text-align:right;font-variant-numeric:tabular-nums;color:var(--txt);font-weight:500}
+.nc{text-align:center}
+.chip{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:3px;white-space:nowrap}
+.ch-at{background:#143d2a;color:var(--verde)}
+.ch-co{background:#232840;color:var(--mut)}
+.ch-en{background:#1a1a2e;color:var(--lbl)}
+.ch-ve{background:#3d1212;color:var(--verm)}
+.ch-pa{background:#2a1a3d;color:var(--proc)}
+.ch-ss{background:#3d2e0d;color:var(--ambar)}
+.prog-wrap{display:flex;align-items:center;gap:6px;min-width:110px}
+.prog-track{flex:1;height:5px;background:var(--track);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+.prog-txt{font-size:10px;min-width:34px;text-align:right}
+.dias-ok{color:var(--verde)}.dias-warn{color:var(--ambar)}.dias-crit{color:var(--verm)}.dias-neg{color:var(--lbl)}
+.alrt{background:#1a0a0a;border:.5px solid #5c1a1a;border-left:3px solid var(--verm);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.alrt-txt{font-size:12px;color:#f0b0b0;flex:1}
+.alrt-val{font-size:13px;font-weight:600;color:var(--verm);white-space:nowrap}
+.ppp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.ppp-card{background:var(--panel);border:.5px solid var(--borda);border-left:3px solid var(--verde);border-radius:0 8px 8px 0;padding:13px 14px}
+.ppp-mun{font-size:13px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.ppp-info{font-size:10px;color:var(--lbl);margin-bottom:8px}
+.ppp-val{font-size:17px;font-weight:600;color:var(--verde)}
+.ppp-sub{font-size:10px;color:var(--mut);margin-top:2px}
+.ppp-bot{font-size:10px;color:var(--mut);margin-top:6px}
+.vig-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:.5px solid var(--hdr)}
+.vig-row:last-child{border-bottom:none}
+.vig-mun{font-size:11px;color:var(--txt2);width:155px;min-width:155px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vig-track{flex:1;height:7px;background:var(--track);border-radius:4px;overflow:hidden}
+.vig-fill{height:100%;border-radius:4px;min-width:2px}
+.vig-end{font-size:10px;color:var(--lbl);min-width:78px;text-align:right}
+.sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sc{background:var(--panel);border:.5px solid var(--borda);border-radius:8px;padding:14px}
+.sc-ico{font-size:20px;margin-bottom:8px}
+.sc-title{font-size:12px;font-weight:600;color:var(--txt);margin-bottom:5px}
+.sc-body{font-size:11px;color:var(--mut);line-height:1.65}
+.hl{color:var(--azul2);font-weight:500}
+.cbox{position:relative;width:100%}
+@media(max-width:960px){
+  .kg{grid-template-columns:repeat(2,1fr)}.kg3{grid-template-columns:1fr 1fr}
+  .row2{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr}
+  .ppp-grid{grid-template-columns:1fr 1fr}.sc-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .kg{grid-template-columns:1fr 1fr}.kg3{grid-template-columns:1fr}
+  .row3{grid-template-columns:1fr}.ppp-grid{grid-template-columns:1fr}.sc-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <div class="dot"></div>
+    <div>
+      <div class="h1">Backlog de Contratos — Engeluz / Tecnoluz</div>
+      <div class="h2">Carteira operacional · contratos com municípios e PPPs</div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <span class="bdg bdg-b">CT Engeluz/Tecnoluz</span>
+    <span class="bdg" style="background:#0d2240;color:var(--azul2)">CT ADM</span>
+    <span class="bdg bdg-g">PPPs</span>
+    <span class="upd" id="upd-dt"></span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="tab on" id="tab-ct1" onclick="showPg('ct1','tab-ct1')">CT Engeluz/Tecnoluz</button>
+  <button class="tab" id="tab-ct2" onclick="showPg('ct2','tab-ct2')">CT ADM</button>
+  <button class="tab" id="tab-ppp" onclick="showPg('ppp','tab-ppp')">PPPs</button>
+  <button class="tab" id="tab-consol" onclick="showPg('consol','tab-consol')">Consolidado</button>
+  <button class="tab" id="tab-setor" onclick="showPg('setor','tab-setor')">Panorama Setorial</button>
+</div>
+
+<!-- CT1 -->
+<div class="pg on" id="pg-ct1">
+  <div class="kg">
+    <div class="kc bl"><div class="kl">Contratos ativos</div><div class="kv" id="k1-at">—</div><div class="ks">de 82 contratos na carteira</div></div>
+    <div class="kc bl"><div class="kl">Saldo a executar</div><div class="kv" id="k1-sa">—</div><div class="ks">Valor remanescente ativos</div></div>
+    <div class="kc gr"><div class="kl">Faturamento acumulado</div><div class="kv" id="k1-fa">—</div><div class="ks">Histórico total emitido</div></div>
+    <div class="kc am"><div class="kl">Previsão mensal</div><div class="kv" id="k1-pm">—</div><div class="ks">Soma das previsões ativas</div></div>
+  </div>
+  <div id="alrt1"></div>
+  <div class="row2">
+    <div class="panel"><div class="pt">Top saldo remanescente <span>contratos ativos</span></div><div id="b-ct1-saldo"></div></div>
+    <div class="panel"><div class="pt">% Executado por contrato <span>ativos · progresso</span></div><div id="b-ct1-pct"></div></div>
+  </div>
+  <div class="pfull"><div class="pt">Vigência dos contratos ativos <span>linha do tempo até vencimento · ordenado por urgência</span></div><div id="vig-ct1"></div></div>
+  <div class="frow">
+    <span class="flbl">Status:</span>
+    <button class="fb on" id="f1-td" onclick="f1Filter('TODOS','f1-td','on')">Todos</button>
+    <button class="fb" id="f1-at" onclick="f1Filter('ATIVO','f1-at','on')">Ativo</button>
+    <button class="fb" id="f1-cn" onclick="f1Filter('CONCLUÍDO','f1-cn','on')">Concluído</button>
+    <button class="fb" id="f1-en" onclick="f1Filter('ENCERRADO','f1-en','on')">Encerrado</button>
+    <button class="fb" id="f1-pr" onclick="f1Filter('PROC','f1-pr','on')">Proc. adm</button>
+    <button class="fb" id="f1-ve" onclick="f1Filter('VENCIDO','f1-ve','on-r')">Vencido</button>
+    <span class="flbl" style="margin-left:8px">Empresa:</span>
+    <button class="fb" id="f1-eg" onclick="f1Emp('ENGELUZ','f1-eg')">Engeluz</button>
+    <button class="fb" id="f1-tc" onclick="f1Emp('TECNOLUZ','f1-tc')">Tecnoluz</button>
+  </div>
+  <div class="tw"><table class="tbl">
+    <thead><tr>
+      <th style="width:8%">Status</th><th style="width:7%">Empresa</th><th style="width:3%">UF</th>
+      <th style="width:19%">Contratante</th><th style="width:9%">Contrato</th>
+      <th style="width:7%">Início</th><th style="width:7%">Venc.</th>
+      <th style="width:6%">Dias</th><th style="width:10%">Valor</th>
+      <th style="width:10%">Saldo</th><th style="width:14%">% Exec.</th>
+    </tr></thead>
+    <tbody id="tbl-ct1"></tbody>
+  </table></div>
+</div>
+
+<!-- CT2 -->
+<div class="pg" id="pg-ct2">
+  <div class="kg">
+    <div class="kc bl"><div class="kl">Contratos ativos</div><div class="kv" id="k2-at">—</div><div class="ks">de 13 contratos administrativos</div></div>
+    <div class="kc bl"><div class="kl">Valor da carteira ativa</div><div class="kv" id="k2-va">—</div><div class="ks">Valor total contratos ativos</div></div>
+    <div class="kc gr"><div class="kl">Saldo a executar</div><div class="kv" id="k2-sa">—</div><div class="ks">Remanescente contratos ativos</div></div>
+    <div class="kc am"><div class="kl">Faturamento acumulado</div><div class="kv" id="k2-fa">—</div><div class="ks">Histórico emitido todos</div></div>
+  </div>
+  <div class="row2">
+    <div class="panel"><div class="pt">Saldo remanescente <span>contratos ativos</span></div><div id="b-ct2-saldo"></div></div>
+    <div class="panel"><div class="pt">Vigência dos contratos ativos <span>linha do tempo</span></div><div id="vig-ct2"></div></div>
+  </div>
+  <div class="tw"><table class="tbl">
+    <thead><tr>
+      <th style="width:8%">Status</th><th style="width:19%">Contratante</th>
+      <th style="width:18%">Concessionária</th><th style="width:3%">UF</th>
+      <th style="width:8%">Contrato</th><th style="width:7%">Início</th><th style="width:7%">Venc.</th>
+      <th style="width:6%">Dias</th><th style="width:12%">Valor total</th><th style="width:12%">Saldo</th>
+    </tr></thead>
+    <tbody id="tbl-ct2"></tbody>
+  </table></div>
+</div>
+
+<!-- PPP -->
+<div class="pg" id="pg-ppp">
+  <div class="kg">
+    <div class="kc gr"><div class="kl">PPPs ativas</div><div class="kv">14</div><div class="ks">Todas em operação plena</div></div>
+    <div class="kc gr"><div class="kl">Valor total carteira PPP</div><div class="kv" id="kp-vt">—</div><div class="ks">Contratos de 30 anos</div></div>
+    <div class="kc gr"><div class="kl">Prop. do grupo</div><div class="kv" id="kp-pg">—</div><div class="ks">Participação Engeluz/Tecnoluz</div></div>
+    <div class="kc am"><div class="kl">Contraprestação atual/mês</div><div class="kv" id="kp-cm">—</div><div class="ks">Contraprestação atual consolidada</div></div>
+  </div>
+  <div class="pt" style="padding:0 0 8px;font-size:10px;font-weight:500;color:var(--lbl);text-transform:uppercase;letter-spacing:.07em">Carteira PPP — município por município</div>
+  <div class="ppp-grid" id="ppp-cards"></div>
+  <div class="row2">
+    <div class="panel"><div class="pt">Contraprestação atual mensal <span>por PPP</span></div><div id="b-ppp-cp"></div></div>
+    <div class="panel"><div class="pt">Meses restantes de vigência <span>contratos PPP 30 anos</span></div><div id="b-ppp-mr"></div></div>
+  </div>
+  <div class="tw"><table class="tbl">
+    <thead><tr>
+      <th style="width:14%">Contratante</th><th style="width:17%">Concessionária</th>
+      <th style="width:3%">UF</th><th style="width:8%">Contrato</th>
+      <th style="width:7%">Início</th><th style="width:7%">Venc.</th>
+      <th style="width:5%">M.rest</th><th style="width:5%">GRP%</th>
+      <th style="width:11%">Valor total</th><th style="width:11%">Prop. grupo</th>
+      <th style="width:12%">Contrap. atual/mês</th>
+    </tr></thead>
+    <tbody id="tbl-ppp"></tbody>
+  </table></div>
+</div>
+
+<!-- CONSOLIDADO -->
+<div class="pg" id="pg-consol">
+  <div class="kg3">
+    <div class="kc bl"><div class="kl">Carteira total CT1+CT2+PPP</div><div class="kv" id="ck-tot">—</div><div class="ks">Valor nominal de todos os contratos</div></div>
+    <div class="kc gr"><div class="kl">Prop. grupo nas PPPs</div><div class="kv" id="ck-ppp">—</div><div class="ks">Participação nas 14 PPPs ativas</div></div>
+    <div class="kc am"><div class="kl">Saldo remanescente CT1+CT2</div><div class="kv" id="ck-sal">—</div><div class="ks">Contratos ativos a executar</div></div>
+  </div>
+  <div class="row2">
+    <div class="panel"><div class="pt">Composição da carteira <span>por portfólio</span></div><div class="cbox" style="height:240px"><canvas id="ch-comp"></canvas></div></div>
+    <div class="panel"><div class="pt">Faturamento anual CT1+CT ADM <span>2022–2026</span></div><div class="cbox" style="height:240px"><canvas id="ch-anual"></canvas></div></div>
+  </div>
+  <div class="row3">
+    <div class="panel"><div class="pt">CT1 ativos por UF</div><div id="b-uf"></div></div>
+    <div class="panel"><div class="pt">CT1 ativos por empresa</div><div id="b-emp"></div></div>
+    <div class="panel"><div class="pt">PPP por UF</div><div id="b-puf"></div></div>
+  </div>
+</div>
+
+<!-- SETORIAL -->
+<div class="pg" id="pg-setor">
+  <div class="pfull">
+    <div class="pt">Contexto do setor — iluminação pública e concessões municipais no Brasil</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:4px">
+      <div><div style="font-size:24px;font-weight:700;color:var(--azul2);margin-bottom:4px">R$ 25B+</div><div style="font-size:11px;color:var(--mut)">Mercado potencial estimado em iluminação pública municipal. Apenas 30% dos municípios concluíram a modernização para LED (ABESCO/ANEEL).</div></div>
+      <div><div style="font-size:24px;font-weight:700;color:var(--verde);margin-bottom:4px">5.570</div><div style="font-size:11px;color:var(--mut)">Municípios brasileiros. Mais de 3.800 ainda sem modernização de rede — mercado endereçável para novos contratos e PPPs.</div></div>
+      <div><div style="font-size:24px;font-weight:700;color:var(--ambar);margin-bottom:4px">30–40%</div><div style="font-size:11px;color:var(--mut)">Redução média de consumo energético com LED (BNDES/PROCEL). Base da viabilidade financeira dos contratos.</div></div>
+    </div>
+  </div>
+  <div class="sc-grid">
+    <div class="sc"><div class="sc-ico">⚡</div><div class="sc-title">Contratos de Iluminação Pública</div><div class="sc-body">Municípios contratam serviços de <span class="hl">manutenção, operação e modernização</span> da rede de IP via licitação (Lei 14.133/2021). Vigência típica de 2–5 anos. Medição mensal. Receita previsível, risco concentrado em ciclos de FPM.</div></div>
+    <div class="sc"><div class="sc-ico">🏛️</div><div class="sc-title">PPP — Parceria Público-Privada</div><div class="sc-body">Modalidade de <span class="hl">longo prazo (15–30 anos)</span>. Concessionária investe e opera a rede, recebe contraprestação mensal. Regulada pela Lei 11.079/2004. Menor risco de inadimplência, exige capital intensivo e SPE dedicada.</div></div>
+    <div class="sc"><div class="sc-ico">📈</div><div class="sc-title">Tendências 2024–2026</div><div class="sc-body">Crescimento via <span class="hl">Reluz II (BNDES)</span> — R$ 1,2B para modernização. Expansão das PPPs municipais. Consolidação de operadoras regionais. Exigência crescente de <span class="hl">IoT e telegestão</span> nos editais.</div></div>
+    <div class="sc"><div class="sc-ico">⚠️</div><div class="sc-title">Risco de Inadimplência Municipal</div><div class="sc-body">Principal risco operacional. Prefeituras dependem de FPM, SUS e FUNDEB. Atrasos geram <span class="hl">vencimentos em cascata</span>. Processos judiciais representam 2–5% da carteira. PPPs com garantias mitigam esse risco.</div></div>
+    <div class="sc"><div class="sc-ico">⚖️</div><div class="sc-title">Marco Regulatório</div><div class="sc-body">Lei 14.133/2021 ampliou critérios técnicos. REN ANEEL 1.000/2021 define padrões de qualidade. Contratos devem prever <span class="hl">SLAs de atendimento</span>: prazo de reparo, disponibilidade de rede, índice de reclamações.</div></div>
+    <div class="sc"><div class="sc-ico">💼</div><div class="sc-title">Posicionamento Engeluz/Tecnoluz</div><div class="sc-body">Carteira em <span class="hl">SP, PR, DF, MT e SE</span>. 109 contratos entre CT e PPPs. Modelo híbrido — contratos de manutenção (curto prazo) + PPPs de 30 anos — garante fluxo de caixa recorrente e reduz dependência de novos ciclos de licitação.</div></div>
+  </div>
+  <div class="pfull"><div class="pt">Benchmarks operacionais da carteira Engeluz/Tecnoluz</div><div id="bm-grid"></div></div>
+</div>
+
+<script>
+
+const CT1 = [["CONCLUÍDO", "ENGELUZ", "PR", "(FUNPAR) FUNDAÇÃO FEDERAL DO PARANÁ DESENVOLVIMENTO DA CIÊNCIA, DA TECNOLOGIA E DA CULTURA.", "Obras Ampliação e Modernização", "9322/2024", "07/11/2024", "15/06/2026", -10, 0, 3811702.15, 0.0, 0.0, 0.0, 2891667.39, 373689.34, 3265356.73, 546345.42, 86.0, 16390362.6], ["ATIVO", "ENGELUZ", "PR", "(TSEA) TRANSFORMAÇÃO E SERVIÇOS DE ENERGIA DAS AMERICAS", "Obras Ampliação e Modernização", "TSEA/2026", "27/02/2026", "27/02/2027", 247, 8, 3830109.37, 0.0, 0.0, 0.0, 0.0, 604808.84, 604808.84, 3225300.53, 16.0, 391736.91], ["CONCLUÍDO", "TECNOLUZ", "PR", "MUNICÍPIO DE ARAPONGAS", "Obras IP", "169/2023", "03/03/2023", "03/09/2023", -1026, 0, 1548250.37, 0.0, 2344953.1, 81030.36, 0.0, 0.0, 2425983.46, -877733.09, 157.0, -26331992.7], ["CONCLUÍDO", "ENGELUZ", "PR", "MUNICÍPIO DE ARAPONGAS", "Manutenção de IP", "488", "16/03/2023", "16/09/2023", -1013, 0, 639255.36, 0.0, 958883.05, 0.0, 0.0, 0.0, 958883.05, -319627.69, 150.0, -9588830.7], ["ENCERRADO-PROCESSO ADM", "TECNOLUZ", "SP", "ARARAS", "Cadastro Geo", "81", "05/03/2023", "03/06/2023", -1118, 0, 258755.0, 0.0, 17784262.5, 26397254.25, 0.0, 0.0, 44181516.75, -43922761.75, 17075.0, -1317682852.5], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE BERTIOGA", "Obras de instalação de sistema de iluminação", "162", "21/12/2022", "05/09/2023", -1024, 0, 1267501.9, 0.0, 1267501.9, 0.0, 0.0, 0.0, 1267501.9, 0.0, 100.0, 0.0], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE CAPIVARI", "Obras Ampliação e Modernização", "033/2023", "31/07/2023", "31/10/2023", -968, 0, 929885.48, 0.0, 1005875.66, 689995.61, 0.0, 0.0, 1695871.27, -765985.79, 182.0, -22979573.7], ["CONCLUÍDO", "ENGELUZ", "DF", "CEB ILUMINAÇÃO PUBLICA E SEEVIÇOS - CEB IPES", "Manutenção LOTE 03", "3/2020", "06/01/2020", "05/01/2026", -171, 0, 36052766.0, 0.0, 6637032.01, 1655873.71, 0.0, 0.0, 8292905.72, 27759860.28, 23.0, 832795808.4], ["VENCIDO", "ENGELUZ", "DF", "CEB ILUMINAÇÃO PUBLICA E SEEVIÇOS - CEB IPES", "Obras IP", "9/2022", "04/04/2024", "06/04/2026", -80, -3, 40960799.8, 0.0, 0.0, 2767655.86, 12223550.43, 1399769.39, 16390975.68, 24569824.12, 40.0, 737094723.6], ["ATIVO", "ENGELUZ", "DF", "CEB ILUMINAÇÃO PUBLICA E SEEVIÇOS - CEB IPES", "LOTE 03", "003/2025", "01/03/2025", "01/05/2028", 676, 22, 15337597.68, 0.0, 0.0, 0.0, 2788849.06, 2366149.37, 5154998.43, 10182599.25, 34.0, 451890.5], ["ATIVO", "ENGELUZ", "DF", "CEB ILUMINAÇÃO PUBLICA E SEEVIÇOS - CEB IPES", "Obras Ampliação e Modernização", "004/2026", "10/03/2026", "10/07/2029", 1111, 37, 39987270.89, 0.0, 0.0, 0.0, 0.0, 496998.01, 496998.01, 39490272.88, 1.0, 1066344.0], ["SEM SALDO", "ENGELUZ", "DF", "CEB IPES - BRASÍLIA", "Manutenção LOTE 01 e 02", "6/2020", "01/06/2020", "25/05/2025", -396, 0, 30934365.92, 671770.03, 9018885.38, 2488670.22, 0.0, 0.0, 12179325.63, 18755040.29, 39.0, 562651208.7], ["ENCERRADO-PROCESSO INDENIZATÓRIO", "ENGELUZ", "MT", "CONSÓRCIO RODOVIA DOS IMIGRANTES*AGRIMAT", "Obras Ampliação e Modernização", "035/2024", "25/10/2024", "25/10/2025", -243, 0, 18384885.61, 0.0, 0.0, 60000.0, 7792775.14, 876843.84, 8729618.98, 9655266.63, 47.0, 289657998.9], ["CONCLUÍDO", "TECNOLUZ", "MT", "CUIABÁ", "Obras Ampliação e Modernização", "282", "07/07/2022", "07/07/2023", -1084, 0, 6189693.23, 757862.07, 3389487.42, 0.0, 0.0, 0.0, 4147349.49, 2042343.74, 67.0, 61270312.2], ["CONCLUÍDO", "ENGELUZ", "MT", "CUIABÁ - CONTORNO LESTE", "Obras Ampliação e Modernização", "426/2022", "27/07/2023", "04/11/2024", -598, 0, 2136598.51, 0.0, 0.0, 594851.22, 0.0, 0.0, 594851.22, 1541747.29, 28.0, 46252418.7], ["CONCLUÍDO", "ENGELUZ", "MT", "CUIABÁ - GOV - SINFRA MT ", "Obras Ampliação e Modernização", "55/2023", "01/09/2023", "16/06/2025", -374, 0, 15125111.53, 0.0, 632347.24, 13485992.73, 1676753.59, 0.0, 15795093.56, -669982.03, 104.0, -20099460.9], ["CONCLUÍDO", "TECNOLUZ", "MT", "CUIABÁ - SINFRA MT ", "Implantação Iluminação Rodovia", "030/2022", "01/04/2022", "07/03/2023", -1206, 0, 4422779.02, 757862.07, 4034960.19, 14080843.95, 2204163.1, 668909.79, 21746739.1, -17323960.08, 492.0, -519718802.4], ["CONCLUÍDO", "ENGELUZ", "PR", "CURITIBA", "Manutenção de IP - LOTE 02", "24031", "14/03/2023", "13/03/2024", -834, 0, 4531581.96, 0.0, 2563404.25, 0.0, 0.0, 0.0, 2563404.25, 1968177.71, 57.0, 59045331.3], ["CONCLUÍDO", "ENGELUZ", "PR", "CURITIBA", "Contorno Sul", "COMEC - 4", "02/06/2022", "29/05/2023", -1123, 0, 21615153.18, 607254.02, 23130944.48, 0.0, 0.0, 0.0, 23738198.5, -2123045.32, 110.0, -63691359.6], ["PARCIAL", "ENGELUZ", "GO", "EQUATORIAL GOIAS DISTRIBUIDORA DE ENERGIA S.A", "Obras Ampliação e Modernização", "50000000486/2024", "24/06/2024", "10/07/2025", -350, 0, 9028836.88, 0.0, 0.0, 1410391.64, 7333738.96, 0.0, 8744130.6, 284706.28, 97.0, 8541188.4], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE IRACEMÁPOLIS", "Manutenção, Operação e Melhorias", "35", "09/05/2023", "05/11/2023", -963, 0, 656378.11, 0.0, 656378.11, 0.0, 0.0, 0.0, 656378.11, 0.0, 100.0, 0.0], ["ENCERRADO-PROCESSO ADM", "TECNOLUZ", "SC", "MAFRA-107", "Obras Ampliação e Modernização", "107", "17/04/2022", "16/04/2023", -1166, 0, 4951754.59, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4951754.59, 0.0, 148552637.7], ["ENCERRADO-PROCESSO ADM", "ENGELUZ", "SC", "MAFRA-225", "Operação e manutenção", "225", "20/10/2022", "18/01/2023", -1254, 0, 669569.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 669569.8, 0.0, 20087094.0], ["ENCERRADO-PROCESSO ADM", "ENGELUZ", "SC", "MAFRA-92", "Obras Ampliação e Modernização", "92/2021", "26/07/2021", "31/08/2022", -1394, 0, 3649000.0, 0.0, 2662076.89, 5505985.83, 5335199.12, 3074521.92, 16577783.76, -12928783.76, 454.0, -387863512.8], ["ATIVO", "TECNOLUZ", "PR", "MUNICÍPIO DE ANTONINA", "Manutenção, Operação e Melhorias", "340/2024", "27/09/2024", "27/09/2026", 94, 3, 6514478.44, 0.0, 0.0, 254196.78, 993987.68, 921224.03, 2169408.49, 4345069.95, 33.0, 1386724.45], ["CONCLUÍDO", "ENGELUZ", "PR", "MUNICÍPIO DE ANTONINA", "Manutenção, Operação e Melhorias", "5/2019", "01/02/2023", "01/02/2025", -509, 0, 2574616.46, 0.0, 1809241.65, 878486.46, 0.0, 0.0, 2687728.11, -113111.65, 104.0, -3393349.5], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE ARAÇOIABA DA SERRA", "Manutenção, Operação e Melhorias", "59/2023", "07/06/2023", "07/06/2025", -383, 0, 3478632.42, 0.0, 2061876.83, 408603.17, 0.0, 0.0, 2470480.0, 1008152.42, 71.0, 30244572.6], ["ATIVO", "ENGELUZ", "PR", "MUNICÍPIO DE ARAPONGAS", "Manutenção, Operação e Melhorias", "540/2023", "16/08/2023", "16/10/2026", 113, 4, 4480614.43, 0.0, 340892.4, 1441518.3, 1519687.74, 800455.2, 4102553.64, 378060.79, 92.0, 100370.12], ["ATIVO", "ENGELUZ", "PR", "MUNICÍPIO DE ARAPONGAS", "Manutenção, Operação e Melhorias", "637/2024", "14/08/2024", "31/01/2027", 220, 7, 8595642.55, 0.0, 0.0, 1113155.59, 3420805.9, 1293816.63, 5827778.12, 2767864.43, 68.0, 377436.06], ["CONCLUÍDO", "ENGELUZ", "PR", "MUNICÍPIO DE ARAPONGAS", "obras", "572/2023", "06/09/2023", "06/09/2024", -657, 0, 6390855.0, 0.0, 351130.9, 2601254.76, 0.0, 0.0, 2952385.66, 3438469.34, 46.0, 103154080.2], ["ATIVO", "ENGELUZ", "PR", "MUNICIPIO DE ARAPOTI", "Manutenção, Operação e Melhorias", "113/2025", "21/08/2025", "21/08/2030", 1518, 50, 2797500.0, 0.0, 0.0, 0.0, 139697.67, 340199.15, 479896.82, 2317603.18, 17.0, 45802.43], ["CONCLUÍDO", "ENGELUZ", "PR", "MUNICÍPIO DE ARAUCÁRIA", "Obras Ampliação e Modernização", "489/2024", "08/10/2024", "05/02/2025", -505, 0, 1127449.67, 0.0, 0.0, 732750.03, 389742.92, 0.0, 1122492.95, 4956.72, 100.0, 148701.6], ["CONCLUÍDO", "ENGELUZ", "PR", "MUNICÍPIO DE ASSAÍ", "Obras Ampliação e Modernização", "102/2025", "23/06/2025", "26/06/2026", 1, 0, 416500.0, 0.0, 0.0, 0.0, 416500.0, 0.0, 416500.0, 0.0, 100.0, 0.0], ["CONCLUÍDO", "TECNOLUZ", "PR", "MUNICÍPIO DE ASSAÍ", "Obras Ampliação e Modernização", "112/2024", "08/06/2024", "08/06/2025", -382, 0, 425349.96, 0.0, 0.0, 181712.4, 261635.83, 144722.76, 588070.99, -162721.03, 138.0, -4881630.9], ["CONCLUÍDO", "ENGELUZ", "SP", "MUNICÍPIO DE BERTIOGA", "Obras Ampliação e Modernização", "23/2024", "21/03/2024", "21/05/2025", -400, 0, 3933174.1, 0.0, 0.0, 3222997.8, 929807.74, 0.0, 4152805.54, -219631.44, 106.0, -6588943.2], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE BERTIOGA", "Manutenção, Operação e Melhorias", "108/2023", "24/07/2023", "22/03/2024", -825, 0, 1555413.42, 0.0, 512953.75, 1042459.67, 0.0, 0.0, 1555413.42, 0.0, 100.0, 0.0], ["ATIVO", "TECNOLUZ", "SP", "MUNICÍPIO DE CARAPICUÍBA", "Manutenção, Operação e Melhorias", "001/2024", "19/01/2024", "19/01/2027", 208, 7, 45035885.85, 0.0, 0.0, 12469505.42, 15733139.99, 6561862.83, 34764508.24, 10271377.61, 77.0, 1481448.69], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE CARAPICUÍBA", "Manutenção, Operação e Melhorias", "104/2022", "01/09/2022", "15/02/2024", -861, 0, 10916254.82, 221833.22, 9436274.27, 216976.42, 0.0, 0.0, 9875083.91, 1041170.91, 90.0, 31235127.3], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE COTIA", "Manutenção, Operação e Melhorias", "81/2020", "22/06/2020", "26/06/2025", -364, 0, 121455210.65, 0.0, 17378740.96, 26397254.25, 0.0, 0.0, 43775995.21, 77679215.44, 36.0, 2330376463.2], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE EMBU DAS ARTES", "Obras, Operação Telegestão e Melhorias", "208/2020", "03/12/2020", "03/12/2024", -569, 0, 79253497.2, 0.0, 14784089.61, 15179702.32, 0.0, 0.0, 29963791.93, 49289705.27, 38.0, 1478691158.1], ["ATIVO", "TECNOLUZ", "SP", "MUNICÍPIO DE EMBU GUAÇU", "Manutenção de IP", "21/2020", "09/10/2022", "06/10/2026", 103, 3, 4611889.28, 0.0, 1006558.61, 1146205.55, 1193660.21, 812784.22, 4159208.59, 452680.69, 90.0, 131848.74], ["ATIVO", "TECNOLUZ", "SP", "MUNICÍPIO DE GUARAREMA", "Gestão de IP", "89/2021", "31/10/2023", "31/10/2026", 128, 4, 7357184.88, 0.0, 1732622.36, 1775773.95, 2051818.54, 1220706.08, 6780920.93, 576263.95, 92.0, 135061.86], ["CONCLUÍDO", "TECNOLUZ", "PR", "MUNICÍPIO DE GUARAREMA", "Obras Ampliação e Modernização", "41/2024", "27/03/2024", "27/03/2025", -455, 0, 3891531.15, 0.0, 0.0, 3891531.15, 0.0, 0.0, 3891531.15, -0.0, 100.0, -0.0], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE HORTOLÂNDIA - CAMARA", "Obras Ampliação e Modernização", "67/2023", "26/12/2023", "26/09/2024", -637, 0, 667838.66, 15993583.74, 35608917.55, 18587550.51, 153809.41, 0.0, 70343861.21, -69676022.55, 10533.0, -2090280676.5], ["SEM SALDO", "TECNOLUZ", "SP", "MUNICÍPIO DE HORTOLÂNDIA - CÊNICA", "Obras Ampliação e Modernização", "561/2023", "27/10/2023", "06/01/2025", -535, 0, 3379067.94, 0.0, 1168093.68, 2210974.26, 0.0, 0.0, 3379067.94, 0.0, 100.0, 0.0], ["PROCESSO ADM", "TECNOLUZ", "SP", "MUNICÍPIO DE IBIÚNA", "Manutenção, Operação e Melhorias", "01/2024", "18/01/2024", "18/01/2025", -523, 0, 1697998.28, 0.0, 100721.21, 3104785.25, 0.0, 0.0, 3205506.46, -1507508.18, 189.0, -45225245.4], ["PROCESSO ADM", "TECNOLUZ", "SP", "MUNICÍPIO DE IBIÚNA", "Obras Ampliação e Modernização", "05/2024", "15/02/2024", "15/02/2025", -495, 0, 4267508.0, 0.0, 100721.21, 3104785.25, 0.0, 0.0, 3205506.46, 1062001.54, 75.0, 31860046.2], ["CONCLUÍDO", "ENGELUZ", "SP", "MUNICÍPIO DE ITAPECERICA DA SERRA", "Obras Ampliação e Modernização", "5076/2020", "01/06/2020", "07/05/2025", -414, 0, 5797635.5, 0.0, 3522497.23, 4412369.42, 503450.86, 0.0, 8438317.51, -2640682.01, 146.0, -79220460.3], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE ITAPECERICA DA SERRA", "Manutenção, Operação e Melhorias", "5346/2022", "08/11/2022", "07/05/2025", -414, 0, 3260644.68, 0.0, 1290763.2, 1528788.31, 570026.2, 0.0, 3389577.71, -128933.03, 104.0, -3867990.9], ["ATIVO", "TECNOLUZ", "SP", "MUNICÍPIO DE ITAPEVI ", "Gestão de IP", "24/2022", "03/03/2024", "03/07/2027", 373, 12, 31690860.5, 0.0, 7967071.62, 7154873.7, 7573981.9, 1341938.98, 24037866.2, 7652994.3, 76.0, 615522.33], ["CONCLUÍDO", "TECNOLUZ", "PR", "MUNICÍPIO DE JACAREZINHO", "Manutenção de IP", "268/2021", "31/08/2021", "23/02/2024", -853, 0, 985998.24, 35675.68, 393612.48, 105452.35, 0.0, 0.0, 534740.51, 451257.73, 54.0, 13537731.9], ["CONCLUÍDO", "TECNOLUZ", "PR", "MUNICÍPIO DE JAGUARIAÍVA", "Manutenção, Operação e Melhorias", "1376/2022", "19/09/2022", "19/09/2025", -279, 0, 16056515.47, 0.0, 5184014.37, 3694716.79, 264286.12, 0.0, 9143017.28, 6913498.19, 57.0, 207404945.7], ["ATIVO", "TECNOLUZ", "SP", "MUNICÍPIO DE JANDIRA", "Manutenção, Operação e Melhorias", "11/2023", "14/02/2023", "13/02/2027", 233, 8, 6081251.16, 0.0, 1190716.8, 1474351.96, 1542392.02, 797283.5, 5004744.28, 1076506.88, 82.0, 138606.04], ["CONCLUÍDO", "TECNOLUZ", "SP", "MUNICÍPIO DE JANDIRA", "Obras Ampliação e Modernização", "58/2024", "23/10/2024", "23/04/2025", -428, 0, 2199990.73, 0.0, 0.0, 554095.67, 1645895.04, 0.0, 2199990.71, 0.02, 100.0, 0.6], ["CONCLUÍDO", "ENGELUZ", "SC", "MUNICÍPIO DE JOINVILLE", "Obras Ampliação e Modernização", "949/2024", "10/07/2024", "10/04/2025", -441, 0, 3268078.63, 0.0, 0.0, 3021327.43, 37292.31, 0.0, 3058619.74, 209458.89, 94.0, 6283766.7], ["CONCLUÍDO", "ENGELUZ", "SC", "MUNICÍPIO DE JOINVILLE", "Obras Ampliação e Modernização", "276/2025", "24/03/2025", "24/06/2026", -1, 0, 13448665.95, 0.0, 0.0, 0.0, 5356289.2, 0.0, 5356289.2, 8092376.75, 40.0, 242771302.5], ["ATIVO", "ENGELUZ", "PR", "MUNICIPIO DE NOVA LONDRINA", "LED", "405/2021", "24/11/2022", "06/08/2027", 407, 13, 3399000.0, 0.0, 747795.84, 810112.16, 999722.82, 373897.92, 2931528.74, 467471.26, 86.0, 34457.34], ["CONCLUÍDO", "TECNOLUZ", "TO", "MUNICÍPIO DE PALMAS", "Obras Ampliação e Modernização", "026/2024", "22/04/2024", "22/05/2025", -399, 0, 1531969.16, 0.0, 0.0, 1215684.31, 42321.56, 0.0, 1258005.87, 273963.29, 82.0, 8218898.7], ["CONCLUÍDO", "ENGELUZ", "SP", "MUNICÍPIO DE PIRAPORA DO BOM JESUS", "Manutenção, Operação e Melhorias", "8/2023", "31/03/2023", "31/03/2024", -816, 0, 235350.72, 0.0, 145291.52, 72645.76, 0.0, 0.0, 217937.28, 17413.44, 93.0, 522403.2], ["ATIVO", "ENGELUZ", "PR", "MUNICÍPIO DE PIRAQUARA", "Manutenção, Operação e Melhorias", "92/2023", "10/05/2023", "10/05/2027", 319, 10, 24610138.48, 0.0, 2662076.89, 5505985.83, 5335199.12, 4202978.0, 17706239.84, 6903898.64, 72.0, 649269.46], ["ATIVO", "TECNOLUZ", "SP", "MUNICÍPIO DE REGISTRO", "Obras Ampliação e Modernização", "017/2024", "09/04/2024", "09/04/2029", 1019, 34, 9765231.0, 0.0, 0.0, 1139276.95, 2003806.49, 850026.6, 3993110.04, 5772120.96, 41.0, 169934.87], ["CONCLUÍDO", "ENGELUZ", "SP", "MUNICÍPIO DE SÃO JOSÉ DOS CAMPOS ", "Obras Ampliação e Modernização", "27/2024", "18/01/2024", "18/10/2024", -615, 0, 592676.33, 0.0, 0.0, 592676.33, 0.0, 0.0, 592676.33, -0.0, 100.0, -0.0], ["ATIVO", "TECNOLUZ", "PR", "MUNICÍPIO DE SIQUEIRA CAMPOS", "Obras Ampliação e Modernização", "330/2025", "10/11/2025", "10/11/2026", 138, 5, 5432717.79, 0.0, 0.0, 0.0, 180590.04, 3442578.6, 3623168.64, 1809549.15, 67.0, 393380.25], ["CONCLUÍDO", "ENGELUZ", "SP", "MUNICÍPIO DE SOROCABA", "Obras Ampliação e Modernização", "248/2023", "28/11/2023", "28/11/2024", -574, 0, 743600.0, 0.0, 0.0, 743600.0, 0.0, 0.0, 743600.0, 0.0, 100.0, 0.0], ["ATIVO", "ENGELUZ", "SP", "MUNICÍPIO DE TAUBATÉ", "Obras Ampliação e Modernização", "816/2023", "25/10/2023", "25/11/2026", 153, 5, 7856768.96, 0.0, 181745.34, 2294007.41, 2776218.3, 1224680.4, 6476651.45, 1380117.51, 82.0, 270611.28], ["ATIVO", "ENGELUZ", "PR", "MUNICÍPIO DE WENCESLAU BRAZ", "Operação e manutenção", "56/2022", "11/05/2023", "11/08/2026", 47, 2, 2291459.82, 0.0, 1096280.51, 312939.84, 322523.54, 176712.23, 1908456.12, 383003.7, 83.0, 244470.45], ["ATIVO", "ENGELUZ", "PR", "MUNICÍPIO DE WENCESLAU BRAZ", "Obras Ampliação e Modernização", "57/2024", "08/08/2024", "08/08/2026", 44, 1, 4590082.72, 0.0, 0.0, 1054204.93, 2258746.42, 347381.43, 3660332.78, 929749.94, 80.0, 633920.41], ["CONCLUÍDO", "ENGELUZ", "PR", "MUNICÍPIO DE WENCESLAU BRAZ", "Obras Ampliação e Modernização", "6034/2021", "06/10/2023", "05/10/2024", -628, 0, 2081102.16, 0.0, 1170808.17, 188058.85, 0.0, 0.0, 1358867.02, 722235.14, 65.0, 21667054.2], ["CONCLUÍDO", "ENGELUZ", "PR", "MUNICÍPIO DE PIRAQUARA", "Manutenção, Operação e Melhorias", "25", "20/02/2023", "19/02/2024", -857, 0, 4629749.93, 0.0, 1617220.86, 0.0, 0.0, 0.0, 1617220.86, 3012529.07, 35.0, 90375872.1], ["CONCLUÍDO", "ENGELUZ", "SP", "MUNICÍPIO DE CAPIVARI", "Obras Ampliação e Modernização", "051/2024", "11/07/2024", "11/10/2024", -622, 0, 144000.0, 0.0, 1005875.66, 689995.61, 0.0, 0.0, 1695871.27, -1551871.27, 1178.0, -46556138.1], ["ENCERRADO-PROCESSO ADM", "ENGELUZ", "RJ", "RIO DE JANEIRO - CONS. METROPOLITANA S/A", "Implantação de luminárias com Tecnologia ", "171", "06/12/2022", "05/11/2023", -963, 0, 1180136.4, 89040.0, 993453.17, 0.0, 0.0, 0.0, 1082493.17, 97643.23, 92.0, 2929296.9], ["CONCLUÍDO", "ENGELUZ", "PR", "MUNICÍPIO DE SALTO DO ITARARE", "Manutenção, Operação e Melhorias", "16", "15/06/2022", "15/06/2023", -1106, 0, 103377.96, 8614.83, 60303.81, 0.0, 0.0, 0.0, 68918.64, 34459.32, 67.0, 1033779.6], ["PROCESSO ADM", "TECNOLUZ", "RO", "MUNICÍPIO DE SERINGUEIRAS", "Manutenção, Operação e Melhorias", "81", "14/03/2023", "02/07/2023", -1089, 0, 2431379.31, 0.0, 405521.54, 0.0, 0.0, 0.0, 405521.54, 2025857.77, 17.0, 60775733.1], ["ATIVO", "ENGELUZ", "MT", "SINFRA MT_SECRETARIA DE ESTADO DE INFRAESTRUTURA E LOGISTICA", "Obras Ampliação e Modernização", "040/2026", "13/04/2026", "13/04/2027", 292, 10, 1095861.25, 0.0, 0.0, 0.0, 0.0, 199400.79, 199400.79, 896460.46, 18.0, 92102.1], ["ATIVO", "ENGELUZ", "SP", "MUNICIPIO DE SUMARÉ", "Obras Ampliação e Modernização", "096/2026", "10/03/2026", "10/03/2028", 624, 21, 1607133.44, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1607133.44, 0.0, 77266.03], ["ATIVO", "ENGELUZ", "SP", "CLARO S/A", "SUBTERRÂNEA ", "CLARO/2026", "01/04/2026", "01/04/2027", 280, 9, 4311483.96, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4311483.96, 0.0, 461944.71], ["ATIVO", "ENGELUZ", "SP", "ALGAR  TELECOM S/A", "SUBTERRÂNEA ", "ALGAR/2026", "01/02/2026", "01/12/2027", 524, 17, 1386555.59, 0.0, 0.0, 0.0, 0.0, 23898.86, 23898.86, 1362656.73, 2.0, 78014.7], ["ATIVO", "ENGELUZ", "SP", "TELIUM TECNOLOGIA DA INFORMAÇÃO LTDA", "SUBTERRÂNEA ", "007/2026", "06/02/2026", "06/02/2027", 226, 7, 290652.97, 0.0, 0.0, 27300.0, 148873.75, 5052.3, 181226.05, 109426.92, 62.0, 14525.7], ["ATIVO", "ENGELUZ", "SP", "V.TAL REDE MEUTRA DE TELECOMUNICACÕES S.A", "SUBTERRÂNEA ", "4600002479", "16/04/2026", "16/04/2027", 295, 10, 1699611.16, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1699611.16, 0.0, 172841.81], ["ATIVO", "ENGELUZ", "PR", "MUNICÍPIO DE PONTA GROSSA", "Obras Ampliação e Modernização", "444/2026", "09/04/2026", "09/04/2027", 288, 9, 40560328.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 40560328.1, 0.0, 4225034.18], ["ATIVO", "ENGELUZ", "PR", "MUNICÍPIO DE MANDIRITUBA", "Obras Ampliação e Modernização", "45/2026", "13/05/2026", "13/05/2027", 322, 11, 625200.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 625200.0, 0.0, 58248.45], ["ATIVO", "ENGELUZ", "SP", "MUNICÍPIO DE ELDORADO", "Obras Ampliação e Modernização", "004/2025", "07/05/2026", "07/05/2027", 316, 10, 3899335.0, 0.0, 0.0, 0.0, 0.0, 35050.2, 35050.2, 3864284.8, 1.0, 366862.48]];
+const CT2 = [["ATIVO", "MUNICÍPIO DE EMBU DAS ARTES", "ILUMINA EMBU DAS ARTES SPE LTDA", "SP", 0.5, 0.5, 1.0, "172/2024", "25/11/2024", "25/11/2026", 153, 5, 30323600.0, 0.0, 0.0, 0.0, 18022025.86, 9101206.87, 27123232.73, 3200367.27, 89.0, 627522.99], ["ENCERRADO", "MUNICÍPIO DE HORTOLÂNDIA ", "HORTOLÂNDIA SOLAR ll", "SP", 0.6, 0.0, 0.6, "150/2024", "05/03/2024", "08/03/2025", -474, -16, 13818297.1, 0.0, 0.0, 10928098.08, 2890199.02, 0.0, 13818297.1, 0.0, 100.0, 0.0], ["VENCIDO", "MUNICÍPIO DE ITAPEVI  ", "RENOVA BOULEVARD SPE", "SP", 0.5, 0.0, 0.5, "126/2023", "17/08/2023", "17/12/2024", -555, -18, 22730945.22, 0.0, 310533.73, 20061091.02, 3700690.39, 2612429.1, 25251794.04, -2520848.82, 111.0, -75625464.6], ["ATIVO", "MUNICÍPIO DE NOVA ODESSA", "ILUMINA NOVA ODESSA SPE LTDA", "SP", 0.31, 0.0, 0.31, "31/2024", "03/07/2024", "03/07/2034", 2930, 96, 31880000.0, 0.0, 0.0, 60366.0, 3264225.73, 1663421.82, 4988013.55, 26891986.45, 16.0, 275344.57], ["VENCIDO", "MUNICÍPIO DE HORTOLÂNDIA", "CONSÓRCIO DO PAÇO", "SP", 0.3, 0.0, 0.3, "378/2022", "28/06/2022", "11/04/2025", -440, -14, 60952472.21, 14701758.93, 31384650.41, 14712032.26, 153809.41, 0.0, 60952251.01, 221.2, 100.0, 6636.0], ["ATIVO", "PORTOS DO PARANA GOV. ESTADO", "CONSÓRCIO TUCUMAN - ENGELUZ", "PR", 0.16, 0.0, 0.16, "5/2023", "05/01/2023", "31/12/2026", 189, 6, 592754671.65, 0.0, 1809241.65, 2987072.42, 0.0, 0.0, 4796314.07, 587958357.58, 1.0, 93326723.43], ["ATIVO", "MUNICÍPIO DE CARAPICUÍBA", "CONSÓRCIO RENOVA RUI BARBOSA", "SP", 0.5, 0.0, 0.5, "04/2025", "02/01/2025", "27/07/2026", 32, 1, 38249853.64, 0.0, 0.0, 0.0, 27154004.04, 5071821.9, 32225825.94, 6024027.7, 84.0, 5647525.97], ["ATIVO", "MUNICÍPIO DE ITAPECERICA DA SERRA - POLICLINICA", "CONSÓRCIO ENGELUZ – VIGENT", "SP", 0.6, 0.0, 0.6, "04/2025", "17/04/2026", "17/10/2027", 479, 16, 18445956.23, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 18445956.23, 0, 1155279.1], ["ENCERRADO", "MUNICÍPIO DE HORTOLÂNDIA ", "MUNICÍPIO DE HORTOLÂNDIA - SOLAR ", "SP", 0.6, 0.0, 0.6, "458/2023", "23/08/2023", "22/07/2024", -703, -23, 10096292.73, 0.0, 5306654.21, 4789638.52, 0.0, 0.0, 10096292.73, 0.0, 100.0, 0.0], ["ATIVO", "MUNICIPIO DE PONTA GROSSA", "CONSÓRCIO ENGELUZ / TECNOLUZ", "SP", 0.5, 0.5, 1.0, "444/2026", "09/04/2026", "09/04/2027", 288, 9, 40560328.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 40560328.1, 0, 4225034.18], ["ATIVO", "SERVICO AUTONOMO DE AGUA E ESGOTO-SAAE", "GETEC CAPIVARI SPE LTDA", "PR", 0.4, 0.0, 0.4, "013/2025", "10/09/2025", "10/09/2035", 3364, 111, 64640152.51, 0.0, 0.0, 0.0, 0.0, 1120876.69, 1120876.69, 63519275.82, 2.0, 566462.03], ["ATIVO", "PREFEITURA MUNICIPAL DE LARANJEIRAS", "LARANJEIRAS SOLAR SPE LTDA", "SE", 0.2, 0.2, 0.4, "87/2024", "22/11/2024", "22/11/2049", 8551, 281, 132129615.0, 0.0, 0.0, 392988.83, 1347776.39, 0.0, 1740765.22, 130388849.78, 1.0, 457451.23], ["ATIVO", "ADMINISTRAÇÃO DOS PORTOS DE PARANAGUÁ E ANTONINA-APPA", "CONSÓRCIO ETR", "PR", 0.65, 0.0, 0.65, "070/2026", "11/06/2026", "11/06/2028", 717, 24, 81300000.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 81300000.0, 0, 3401673.64]];
+const CT3 = [["ATIVO", "100%", "CAMPOS DO JORDÃO", "CAMPOS LUZ SPE LTDA", "SP", 0.25, "008/2021", "08/06/2021", "08/06/2051", 30, 299, 31814835.76, 7953708.94, 0.0, 0.0, 0.0, 0.0, 415043.28, 103760.82], ["ATIVO", "100%", "MUNICÍPIO HORTOLÂNDIA ", "ILUMINA HORTOLÂNDIA S.A", "SP", 0.6, "48/2020", "30/01/2020", "30/01/2050", 30, 283, 227383200.0, 136429920.0, 13012457.43, 13799888.04, 14856594.45, 41668939.92, 1302874.54, 781724.72], ["ATIVO", "100%", "MUNICÍPIO SOCORRO", "ILUMINA SOCORRO S.A", "SP", 0.6, "35/2019", "28/02/2020", "28/02/2050", 30, 284, 39636360.0, 23781816.0, 2508298.46, 2226886.16, 983529.78, 5718714.4, 163921.63, 98352.98], ["ATIVO", "100%", "MUNICÍPIO ITATIBA", "ILUMINA ITATIBA S.A", "SP", 0.4, "158/2022", "22/12/2022", "22/12/2042", 20, 198, 65410260.34, 26164104.14, 4587422.38, 5409506.21, 3230322.68, 13227251.27, 542118.03, 216847.21], ["ATIVO", "100%", "MUNICÍPIO SUMARE", "ILUMINA SUMARE S.A", "SP", 0.5, "106/2024", "01/10/2023", "01/10/2043", 20, 207, 165547385.0, 82773692.5, 5458461.5, 22883831.41, 12037856.06, 40380148.97, 1154746.55, 577373.28], ["ATIVO", "100%", "MUNICÍPIO SAPUCAIA DO SUL", "ILUMINA SAPUCAIA DO SUL S.A", "RS", 0.5, "62/2021", "25/03/2021", "25/03/2034", 13, 93, 30620139.55, 15310069.78, 3326061.24, 9914534.28, 1808088.29, 15048683.809999999, 303517.35, 151758.67], ["ATIVO", "100%", "MUNICÍPIO GUARAPUAVA ", "ILUMINA GUARAPUAVA S.A", "PR", 0.7, "389/2019", "16/12/2019", "16/12/2039", 20, 161, 131163984.0, 91814788.8, 12297944.84, 13388210.7, 5472694.85, 31158850.39, 790861.53, 553603.07], ["ATIVO", "100%", "MUNICÍPIO TOLEDO", "ILUMINA TOLEDO S.A", "PR", 0.4, "1054/2022", "05/10/2022", "05/10/2035", 13, 111, 47281416.0, 18912566.4, 3127741.58, 6908505.29, 2160826.15, 12197073.020000001, 349853.59, 139941.44], ["ATIVO", "100%", "BARRA DO GARÇAS ", "BARRA LUZ SPE LTDA", "MT", 0.1, "210/2019", "30/11/2019", "30/11/2039", 20, 161, 119113220.72, 11911322.07, 0.0, 0.0, 0.0, 0.0, 1274657.73, 127465.77], ["ATIVO", "100%", "MUNICÍPIO PALOTINA", "ILUMINA PALOTINA S.A", "PR", 0.4, "306/2024", "03/06/2024", "03/06/2049", 25, 275, 67451551.33, 26980620.53, 571139.3, 2310783.93, 1451250.84, 4333174.07, 247878.82, 95549.32], ["ATIVO", "60%", "MUNICÍPIO COTIA", "ILUMINA COTIA S.A", "SP", 0.4, "144/2024", "30/10/2024", "30/10/2044", 20, 220, 358570800.0, 143428320.0, 0.0, 8914797.35, 7005383.58, 15920180.93, 1167897.35, 467158.94], ["ATIVO", "85%", "CONSORCIO INTERMUNICIPAL PARA DESENVOLVIMENTO REGIONAL- CONDER/PR", "ILUMINA CONDER S.A", "PR", 0.5, "003/2025", "24/03/2025", "24/03/2038", 13, 141, 51706100.16, 25853050.08, 0.0, 1657496.8, 2099495.94, 3756992.74, 331449.36, 165724.68], ["ATIVO", "90%", "MUNICÍPIO ITAPECERICA DA SERRA", "ILUMINA ITAPECERICA DA SERRA S.A", "SP", 0.45, "039/2024", "07/04/2025", "07/04/2045", 20, 225, 100737000.0, 45331650.0, 0.0, 1506750.0, 1361417.65, 2868167.65, 495272.24, 222872.51], ["ATIVO", "5%", "MUNICIPIO DE FRANCISCO BELTRÃO", "ILUMINA FRANCISCO BELTRAO SPE", "SP", 1.0, "263/2026", "10/03/2026", "10/03/2040", 14, 164, 42691780.47, 42691780.47, 0.0, 0.0, 0.0, 0.0, 150348.0, 150348.0]];
+
+// Helpers
+function fmtM(v){
+  if(!v||isNaN(v)) return '—';
+  if(v>=1e9) return 'R$ '+(v/1e9).toFixed(1)+'B';
+  if(v>=1e6) return 'R$ '+(v/1e6).toFixed(1)+'M';
+  if(v>=1e3) return 'R$ '+(v/1e3).toFixed(0)+'K';
+  return 'R$ '+Math.round(v).toLocaleString('pt-BR');
+}
+function fmtBRL(v){
+  if(!v||v<=0||isNaN(v)) return '—';
+  return 'R$ '+Math.round(v).toLocaleString('pt-BR');
+}
+function fmtPct(v){ return (Math.round(v*10)/10)+'%'; }
+
+function chip(s){
+  const m = {
+    'ATIVO':['ch-at','ATIVO'],
+    'CONCLUÍDO':['ch-co','CONCLUÍDO'],
+    'ENCERRADO':['ch-en','ENCERRADO'],
+    'ENCERRADO-PROCESSO ADM':['ch-pa','ENCERR. ADM'],
+    'ENCERRADO-PROCESSO INDENIZATÓRIO':['ch-pa','ENCERR. INDN.'],
+    'PROCESSO ADM':['ch-pa','PROC. ADM'],
+    'VENCIDO':['ch-ve','VENCIDO'],
+    'SEM SALDO':['ch-ss','SEM SALDO'],
+    'PARCIAL':['ch-ss','PARCIAL']
+  };
+  const r = m[s] || ['ch-co', s];
+  return '<span class="chip '+r[0]+'">'+r[1]+'</span>';
+}
+function diasCls(d){
+  if(d<0) return 'dias-neg';
+  if(d<60) return 'dias-crit';
+  if(d<180) return 'dias-warn';
+  return 'dias-ok';
+}
+function progBar(pct, cor){
+  const w = Math.min(100, Math.max(0, pct));
+  return '<div class="prog-wrap"><div class="prog-track"><div class="prog-fill" style="width:'+w+'%;background:'+cor+'"></div></div><div class="prog-txt" style="color:'+cor+'">'+fmtPct(pct)+'</div></div>';
+}
+function barRows(id, data, fillCls, valCls){
+  if(!data.length){ document.getElementById(id).innerHTML='<div style="color:var(--lbl);font-size:11px;padding:8px">Sem dados</div>'; return; }
+  const max = data[0][1] || 1;
+  document.getElementById(id).innerHTML = data.map(function(item){
+    var lbl=item[0], val=item[1];
+    return '<div class="br"><div class="bl2" title="'+lbl+'">'+lbl+'</div>'+
+      '<div class="ba"><div class="bt"><div class="'+fillCls+'" style="width:'+Math.round(val/max*100)+'%"></div></div>'+
+      '<div class="bv '+valCls+'">'+fmtM(val)+'</div></div></div>';
+  }).join('');
+}
+function parseDate(s){
+  if(!s||s==='-') return null;
+  var p=s.split('/');
+  if(p.length===3){
+    if(p[2].length===4) return new Date(+p[2],+p[1]-1,+p[0]);
+    return new Date(+p[0],+p[1]-1,+p[2]);
+  }
+  return null;
+}
+function limpaMun(s){ return s.replace(/MUNICÍPIO DE /gi,'').replace(/MUNICÍPIO /gi,'').replace(/MUNICIPIO DE /gi,'').replace(/MUNICIPIO /gi,'').trim(); }
+
+// Tabs
+function showPg(id, tabId){
+  document.querySelectorAll('.pg').forEach(function(p){ p.classList.remove('on'); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); });
+  document.getElementById('pg-'+id).classList.add('on');
+  document.getElementById(tabId).classList.add('on');
+}
+
+// KPIs
+function renderKpis(){
+  var a1 = CT1.filter(function(r){ return r[0]==='ATIVO'; });
+  document.getElementById('k1-at').textContent = a1.length+' / 82';
+  document.getElementById('k1-sa').textContent = fmtM(a1.reduce(function(s,r){ return s+(r[17]>0?r[17]:0); },0));
+  document.getElementById('k1-fa').textContent = fmtM(CT1.reduce(function(s,r){ return s+r[16]; },0));
+  document.getElementById('k1-pm').textContent = fmtM(a1.reduce(function(s,r){ return s+r[19]; },0));
+
+  var a2 = CT2.filter(function(r){ return r[0]==='ATIVO'; });
+  document.getElementById('k2-at').textContent = a2.length+' / 13';
+  document.getElementById('k2-va').textContent = fmtM(a2.reduce(function(s,r){ return s+r[12]; },0));
+  document.getElementById('k2-sa').textContent = fmtM(a2.reduce(function(s,r){ return s+(r[19]>0?r[19]:0); },0));
+  document.getElementById('k2-fa').textContent = fmtM(CT2.reduce(function(s,r){ return s+r[18]; },0));
+
+  document.getElementById('kp-vt').textContent = fmtM(CT3.reduce(function(s,r){ return s+r[11]; },0));
+  document.getElementById('kp-pg').textContent = fmtM(CT3.reduce(function(s,r){ return s+r[12]; },0));
+  document.getElementById('kp-cm').textContent = fmtM(CT3.reduce(function(s,r){ return s+r[17]; },0));
+
+  var sal1 = CT1.filter(function(r){ return r[0]==='ATIVO'; }).reduce(function(s,r){ return s+(r[17]>0?r[17]:0); },0);
+  var sal2 = CT2.filter(function(r){ return r[0]==='ATIVO'; }).reduce(function(s,r){ return s+(r[19]>0?r[19]:0); },0);
+  var v1 = CT1.filter(function(r){ return r[0]==='ATIVO'; }).reduce(function(s,r){ return s+r[10]; },0);
+  var v2 = CT2.filter(function(r){ return r[0]==='ATIVO'; }).reduce(function(s,r){ return s+r[12]; },0);
+  var v3 = CT3.reduce(function(s,r){ return s+r[11]; },0);
+  document.getElementById('ck-tot').textContent = fmtM(v1+v2+v3);
+  document.getElementById('ck-ppp').textContent = fmtM(CT3.reduce(function(s,r){ return s+r[12]; },0));
+  document.getElementById('ck-sal').textContent = fmtM(sal1+sal2);
+}
+
+// Alerta vencimentos próximos CT1
+function renderAlerta(){
+  var prox = CT1.filter(function(r){ return r[0]==='ATIVO' && r[8]>0 && r[8]<90; });
+  if(!prox.length){ document.getElementById('alrt1').innerHTML=''; return; }
+  var nomes = prox.map(function(r){ return limpaMun(r[3]).substring(0,20); }).join(', ');
+  document.getElementById('alrt1').innerHTML =
+    '<div class="alrt"><div style="color:var(--verm);font-size:16px;flex-shrink:0">⚠</div>'+
+    '<div class="alrt-txt"><strong>'+prox.length+' contrato(s) vencendo em menos de 90 dias:</strong> '+nomes+'</div>'+
+    '<div class="alrt-val">'+prox.length+' contratos</div></div>';
+}
+
+// Tabela CT1
+var f1S='TODOS', f1E='ALL';
+function f1Filter(s, btnId, cls){
+  f1S=s; f1E='ALL';
+  ['f1-td','f1-at','f1-cn','f1-en','f1-pr','f1-ve'].forEach(function(id){ var b=document.getElementById(id); if(b) b.className='fb'; });
+  ['f1-eg','f1-tc'].forEach(function(id){ var b=document.getElementById(id); if(b) b.className='fb'; });
+  var b=document.getElementById(btnId); if(b) b.className='fb '+cls;
+  renderTbl1();
+}
+function f1Emp(e, btnId){
+  f1E=e; f1S='TODOS';
+  ['f1-td','f1-at','f1-cn','f1-en','f1-pr','f1-ve'].forEach(function(id){ var b=document.getElementById(id); if(b) b.className='fb'; });
+  ['f1-eg','f1-tc'].forEach(function(id){ var b=document.getElementById(id); if(b) b.className='fb'; });
+  var b=document.getElementById(btnId); if(b) b.className='fb on-g';
+  renderTbl1();
+}
+function renderTbl1(){
+  var rows = CT1;
+  if(f1S!=='TODOS'){
+    if(f1S==='ENCERRADO') rows=rows.filter(function(r){ return r[0].indexOf('ENCERRADO')===0; });
+    else if(f1S==='PROC') rows=rows.filter(function(r){ return r[0].indexOf('PROCESSO ADM')>=0; });
+    else rows=rows.filter(function(r){ return r[0]===f1S; });
+  }
+  if(f1E!=='ALL') rows=rows.filter(function(r){ return r[1]===f1E; });
+  document.getElementById('tbl-ct1').innerHTML = rows.map(function(r){
+    var diasCor = diasCls(r[8]);
+    var diasTxt = r[8]>0 ? r[8]+'d' : r[8]<0 ? r[8]+'d' : '—';
+    var salCor = r[17]>0 ? 'var(--verde)' : 'var(--verm)';
+    var pctCor = r[18]>90 ? 'var(--ambar)' : r[18]>50 ? 'var(--azul)' : 'var(--verde)';
+    return '<tr>'+
+      '<td>'+chip(r[0])+'</td>'+
+      '<td style="color:var(--mut)">'+r[1]+'</td>'+
+      '<td class="nc">'+r[2]+'</td>'+
+      '<td title="'+r[3]+'">'+limpaMun(r[3]).substring(0,28)+'</td>'+
+      '<td style="color:var(--lbl)">'+r[5]+'</td>'+
+      '<td style="color:var(--lbl)">'+r[6]+'</td>'+
+      '<td style="color:var(--lbl)">'+r[7]+'</td>'+
+      '<td class="nc"><span class="'+diasCor+'">'+diasTxt+'</span></td>'+
+      '<td class="nr">'+fmtBRL(r[10])+'</td>'+
+      '<td class="nr" style="color:'+salCor+'">'+fmtBRL(r[17])+'</td>'+
+      '<td>'+progBar(r[18], pctCor)+'</td>'+
+      '</tr>';
+  }).join('');
+}
+
+// Tabela CT2
+function renderTbl2(){
+  document.getElementById('tbl-ct2').innerHTML = CT2.map(function(r){
+    var diasCor = diasCls(r[10]);
+    var diasTxt = r[10]>0 ? r[10]+'d' : r[10]<0 ? r[10]+'d' : '—';
+    var salCor = r[19]>0 ? 'var(--verde)' : 'var(--verm)';
+    return '<tr>'+
+      '<td>'+chip(r[0])+'</td>'+
+      '<td title="'+r[1]+'">'+limpaMun(r[1]).substring(0,24)+'</td>'+
+      '<td title="'+r[2]+'" style="color:var(--mut)">'+r[2].substring(0,22)+'</td>'+
+      '<td class="nc">'+r[3]+'</td>'+
+      '<td style="color:var(--lbl)">'+r[7]+'</td>'+
+      '<td style="color:var(--lbl)">'+r[8]+'</td>'+
+      '<td style="color:var(--lbl)">'+r[9]+'</td>'+
+      '<td class="nc"><span class="'+diasCor+'">'+diasTxt+'</span></td>'+
+      '<td class="nr">'+fmtBRL(r[12])+'</td>'+
+      '<td class="nr" style="color:'+salCor+'">'+fmtBRL(r[19])+'</td>'+
+      '</tr>';
+  }).join('');
+}
+
+// Tabela PPP
+function renderTblPPP(){
+  document.getElementById('tbl-ppp').innerHTML = CT3.map(function(r){
+    return '<tr>'+
+      '<td title="'+r[2]+'">'+limpaMun(r[2]).substring(0,18)+'</td>'+
+      '<td style="color:var(--mut)">'+r[3].substring(0,20)+'</td>'+
+      '<td class="nc">'+r[4]+'</td>'+
+      '<td style="color:var(--lbl)">'+r[6]+'</td>'+
+      '<td style="color:var(--lbl)">'+r[7]+'</td>'+
+      '<td style="color:var(--lbl)">'+r[8]+'</td>'+
+      '<td class="nc" style="color:var(--verde)">'+r[10]+'</td>'+
+      '<td class="nc" style="color:var(--lbl)">'+Math.round(r[5]*100)+'%</td>'+
+      '<td class="nr">'+fmtBRL(r[11])+'</td>'+
+      '<td class="nr" style="color:var(--verde)">'+fmtBRL(r[12])+'</td>'+
+      '<td class="nr" style="color:var(--verde);font-weight:600">'+fmtBRL(r[17])+'</td>'+
+      '</tr>';
+  }).join('');
+}
+
+// PPP Cards
+function renderPPPCards(){
+  document.getElementById('ppp-cards').innerHTML = CT3.map(function(r){
+    var fat = r[16]; var pct = r[11]>0 ? Math.min(100, fat/r[11]*100) : 0;
+    return '<div class="ppp-card">'+
+      '<div class="ppp-mun">'+limpaMun(r[2])+'</div>'+
+      '<div class="ppp-info">Contrato '+r[6]+' · '+r[4]+' · '+r[9]+' anos · até '+r[8]+'</div>'+
+      '<div class="ppp-val">'+fmtM(r[11])+'</div>'+
+      '<div class="ppp-bot">Contrap. proporcional grupo/mês: <strong style="color:var(--verde)">'+fmtM(r[18])+'</strong></div>'+
+      '</div>';
+  }).join('');
+}
+
+// Vigência visual
+function renderVigencia(containerId, data, idxInicio, idxVenc, idxDias, idxNome){
+  var hoje = new Date(2026,5,25);
+  var ativos = data.filter(function(r){ return r[0]==='ATIVO'; });
+  var items = ativos.map(function(r){
+    var ini = parseDate(r[idxInicio]);
+    var fim = parseDate(r[idxVenc]);
+    if(!ini||!fim) return null;
+    var total = fim-ini; var exec = Math.max(0, hoje-ini);
+    var pct = Math.min(100, Math.round(exec/total*100));
+    return [r[idxNome], pct, r[idxVenc], r[idxDias]];
+  }).filter(Boolean).sort(function(a,b){ return a[3]-b[3]; });
+
+  document.getElementById(containerId).innerHTML = items.map(function(item){
+    var mun=item[0], pct=item[1], venc=item[2], dias=item[3];
+    var cor = dias<0?'var(--lbl)':dias<60?'var(--verm)':dias<180?'var(--ambar)':'var(--azul)';
+    var diasTxt = dias>0?'('+dias+'d)':'(venc.)';
+    return '<div class="vig-row">'+
+      '<div class="vig-mun" title="'+mun+'">'+limpaMun(mun).substring(0,24)+'</div>'+
+      '<div class="vig-track"><div class="vig-fill" style="width:'+pct+'%;background:'+cor+'"></div></div>'+
+      '<div class="vig-end">'+venc+' <span class="'+diasCls(dias)+'">'+diasTxt+'</span></div>'+
+      '</div>';
+  }).join('');
+}
+
+// Barras CT1 saldo e % exec
+function renderBarsCt1(){
+  var ativos = CT1.filter(function(r){ return r[0]==='ATIVO' && r[17]>0; }).sort(function(a,b){ return b[17]-a[17]; }).slice(0,10);
+  barRows('b-ct1-saldo', ativos.map(function(r){ return [limpaMun(r[3]).substring(0,22), r[17]]; }), 'bf-b', 'bv-b');
+
+  var top10 = CT1.filter(function(r){ return r[0]==='ATIVO'; }).sort(function(a,b){ return b[18]-a[18]; }).slice(0,10);
+  document.getElementById('b-ct1-pct').innerHTML = top10.map(function(r){
+    var cor = r[18]>90?'var(--ambar)':r[18]>50?'var(--azul)':'var(--verde)';
+    return '<div class="br"><div class="bl2">'+limpaMun(r[3]).substring(0,22)+'</div>'+
+      '<div class="ba"><div class="bt"><div class="bf-b" style="width:'+Math.min(100,r[18])+'%;background:'+cor+'"></div></div>'+
+      '<div class="bv" style="color:'+cor+'">'+fmtPct(r[18])+'</div></div></div>';
+  }).join('');
+}
+
+// Barras CT2 saldo
+function renderBarsCt2(){
+  var ativos = CT2.filter(function(r){ return r[0]==='ATIVO' && r[19]>0; }).sort(function(a,b){ return b[19]-a[19]; });
+  barRows('b-ct2-saldo', ativos.map(function(r){ return [limpaMun(r[1]).substring(0,22), r[19]]; }), 'bf-b', 'bv-b');
+}
+
+// Barras PPP
+function renderBarsPPP(){
+  var byCP = CT3.filter(function(r){ return r[17]>0; }).sort(function(a,b){ return b[17]-a[17]; });
+  barRows('b-ppp-cp', byCP.map(function(r){ return [limpaMun(r[2]).substring(0,22), r[17]]; }), 'bf-g', 'bv-g');
+  var byMR = CT3.slice().sort(function(a,b){ return b[10]-a[10]; });
+  var maxM = byMR[0] ? byMR[0][10] : 1;
+  document.getElementById('b-ppp-mr').innerHTML = byMR.map(function(r){
+    return '<div class="br"><div class="bl2">'+limpaMun(r[2]).substring(0,22)+'</div>'+
+      '<div class="ba"><div class="bt"><div class="bf-g" style="width:'+Math.round(r[10]/maxM*100)+'%"></div></div>'+
+      '<div class="bv bv-g">'+r[10]+' m</div></div></div>';
+  }).join('');
+}
+
+// Barras consolidado
+function renderBarsConsol(){
+  var ufs={};
+  CT1.filter(function(r){ return r[0]==='ATIVO'; }).forEach(function(r){ ufs[r[2]]=(ufs[r[2]]||0)+1; });
+  var ufArr = Object.entries(ufs).sort(function(a,b){ return b[1]-a[1]; });
+  var maxU = ufArr[0] ? ufArr[0][1] : 1;
+  document.getElementById('b-uf').innerHTML = ufArr.map(function(e){
+    return '<div class="br"><div class="bl2">'+e[0]+'</div>'+
+      '<div class="ba"><div class="bt"><div class="bf-b" style="width:'+Math.round(e[1]/maxU*100)+'%"></div></div>'+
+      '<div class="bv bv-b">'+e[1]+' ct</div></div></div>';
+  }).join('');
+
+  var emps={};
+  CT1.filter(function(r){ return r[0]==='ATIVO'; }).forEach(function(r){ emps[r[1]]=(emps[r[1]]||0)+1; });
+  var empArr = Object.entries(emps).sort(function(a,b){ return b[1]-a[1]; });
+  var maxE = empArr[0] ? empArr[0][1] : 1;
+  document.getElementById('b-emp').innerHTML = empArr.map(function(e){
+    return '<div class="br"><div class="bl2">'+e[0]+'</div>'+
+      '<div class="ba"><div class="bt"><div class="bf-b" style="width:'+Math.round(e[1]/maxE*100)+'%"></div></div>'+
+      '<div class="bv bv-b">'+e[1]+' ct</div></div></div>';
+  }).join('');
+
+  var ufs3={};
+  CT3.forEach(function(r){ ufs3[r[4]]=(ufs3[r[4]]||0)+1; });
+  var uf3 = Object.entries(ufs3).sort(function(a,b){ return b[1]-a[1]; });
+  var maxU3 = uf3[0] ? uf3[0][1] : 1;
+  document.getElementById('b-puf').innerHTML = uf3.map(function(e){
+    return '<div class="br"><div class="bl2">'+e[0]+'</div>'+
+      '<div class="ba"><div class="bt"><div class="bf-g" style="width:'+Math.round(e[1]/maxU3*100)+'%"></div></div>'+
+      '<div class="bv bv-g">'+e[1]+' PPP</div></div></div>';
+  }).join('');
+}
+
+// Benchmarks
+function renderBenchmarks(){
+  var a1 = CT1.filter(function(r){ return r[0]==='ATIVO'; });
+  var ticketMed = CT1.filter(function(r){ return r[10]>0; });
+  var tmVal = ticketMed.reduce(function(s,r){ return s+r[10]; },0) / (ticketMed.length||1);
+  var saldoMed = a1.length ? a1.reduce(function(s,r){ return s+(r[17]>0?r[17]:0); },0)/a1.length : 0;
+  var bms = [
+    ['Contratos ativos CT1', a1.length+' / 82', 'contratos de iluminação pública'],
+    ['Contratos ativos CT ADM', CT2.filter(function(r){ return r[0]==='ATIVO'; }).length+' / 13', 'contratos administrativos'],
+    ['PPPs em operação', '14 / 14', 'todas ativas — carteira completa'],
+    ['Ticket médio contrato CT1', fmtM(tmVal), 'valor médio por contrato'],
+    ['Saldo médio ativo CT1', fmtM(saldoMed), 'saldo médio por contrato ativo'],
+    ['Contrap. PPP atual/mês', fmtM(CT3.reduce(function(s,r){ return s+r[17]; },0)), 'contraprestação atual consolidada'],
+  ];
+  document.getElementById('bm-grid').innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+
+    bms.map(function(b){
+      return '<div style="background:var(--hdr);border:.5px solid var(--borda);border-radius:8px;padding:12px 14px">'+
+        '<div style="font-size:10px;color:var(--lbl);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">'+b[0]+'</div>'+
+        '<div style="font-size:18px;font-weight:600;color:var(--txt)">'+b[1]+'</div>'+
+        '<div style="font-size:11px;color:var(--mut);margin-top:2px">'+b[2]+'</div>'+
+        '</div>';
+    }).join('')+'</div>';
+}
+
+// Charts
+function renderCharts(){
+  // Composição
+  new Chart(document.getElementById('ch-comp'),{
+    type:'doughnut',
+    data:{
+      labels:['CT Engeluz/Tecnoluz (ativos)','CT ADM (ativos)','PPPs (valor total)'],
+      datasets:[{
+        data:[289741845, 1030284177, 1479128033],
+        backgroundColor:['#378ADD','#5BA3E8','#4CC98B'],
+        borderWidth:0, hoverOffset:8
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{ labels:{ color:'#9CA3AF', font:{ size:11 } } },
+        tooltip:{
+          backgroundColor:'#1E2235', borderColor:'#2A2F40', borderWidth:1,
+          titleColor:'#F0F4FF', bodyColor:'#D1D5DB'
+        }
+      }
+    }
+  });
+
+  // Faturamento anual
+  var anos = ['2022','2023','2024','2025','2026'];
+  var fat1 = anos.map(function(_,i){ return Math.round(CT1.reduce(function(s,r){ return s+r[11+i]; },0)/1e5)/10; });
+  var fat2 = anos.map(function(_,i){ return Math.round(CT2.reduce(function(s,r){ return s+r[13+i]; },0)/1e5)/10; });
+  new Chart(document.getElementById('ch-anual'),{
+    type:'bar',
+    data:{
+      labels:anos,
+      datasets:[
+        { label:'CT Engeluz/Tecnoluz', data:fat1, backgroundColor:'#378ADD', borderRadius:3, borderSkipped:false },
+        { label:'CT ADM', data:fat2, backgroundColor:'#4CC98B', borderRadius:3, borderSkipped:false }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{ labels:{ color:'#9CA3AF', font:{ size:11 } } },
+        tooltip:{
+          backgroundColor:'#1E2235', borderColor:'#2A2F40', borderWidth:1,
+          titleColor:'#F0F4FF', bodyColor:'#D1D5DB',
+          callbacks:{ label: function(ctx){ return 'R$ '+ctx.parsed.y.toFixed(1)+'M'; } }
+        }
+      },
+      scales:{
+        x:{ ticks:{ color:'#6B7280', font:{ size:11 } }, grid:{ display:false }, border:{ color:'#2A2F40' } },
+        y:{ ticks:{ color:'#6B7280', font:{ size:10 }, callback: function(v){ return 'R$'+v+'M'; } }, grid:{ color:'#1E2235' }, border:{ color:'#2A2F40' } }
+      }
+    }
+  });
+}
+
+// Data atualização
+document.getElementById('upd-dt').textContent = 'Dados: '+new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
+
+// Init
+renderKpis();
+renderAlerta();
+renderTbl1();
+renderTbl2();
+renderTblPPP();
+renderPPPCards();
+renderBarsCt1();
+renderBarsCt2();
+renderBarsPPP();
+renderBarsConsol();
+renderBenchmarks();
+renderVigencia('vig-ct1', CT1, 6, 7, 8, 3);
+renderVigencia('vig-ct2', CT2, 8, 9, 10, 1);
+renderCharts();
+</script>
+</body>
+</html>
